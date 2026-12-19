@@ -11,8 +11,8 @@ jobs:
           submodules: recursive
       - uses: microsoft/setup-msbuild@v2
       - name: Build
-        shell: bash
-        run: msbuild "$PROJ" -p:Configuration="Win10 Release" -p:Platform=x64
+        shell: cmd
+        run: msbuild "${{ env.PROJ }}" /p:Configuration="Win10 Release" /p:Platform=x64
       - name: Raccogli
         shell: bash
         run: |
