@@ -1,0 +1,36 @@
+name: viogpu-r2
+on: workflow_dispatch
+env:
+  PROJ: IL/TUO/PERCORSO.vcxproj
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        shell: bash
+        run: msbuild "$PROJ" -p:Configuration="Win10 Release" -p:Platform=x64
+      - name: Raccogli
+        shell: bash
+        run: |
+          mkdir out
+          D=$(dirname "$PROJ")
+          find "$D" -type f \( -name 'viogpu.inf' -o -name 'viogpu.sys' -o -name 'viogpu.cat' \) -exec cp {} out/ \;
+          ls -l out
+          grep -n "DeviceDesc" out/viogpu.inf || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viogpu
+          path: out/*
+      - name: Upload R2
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          aws s3 cp out/ s3://${{ secrets.R2_BUCKET }}/ --recursive \
+            --endpoint-url https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
