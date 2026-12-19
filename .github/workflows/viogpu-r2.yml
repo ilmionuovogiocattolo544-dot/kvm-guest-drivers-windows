@@ -1,7 +1,7 @@
 name: viogpu-r2
 on: workflow_dispatch
 env:
-  PROJ: IL/TUO/PERCORSO.vcxproj
+  PROJ: viogpu/viogpu/viogpu.vcxproj
 jobs:
   build:
     runs-on: windows-2022
