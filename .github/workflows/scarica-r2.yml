@@ -1,0 +1,28 @@
+name: scarica-r2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica da Cloudflare
+        run: |
+          mkdir out
+          for f in inf sys cat; do
+            curl -sS -L --fail -w "%{http_code} viogpu.$f\n" \
+              -o out/viogpu.$f \
+              https://pub-dfa806950341490e96434fa793d56a3e.r2.dev/viogpu.$f
+          done
+          ls -l out
+          grep -n "DeviceDesc\|DriverVer" out/viogpu.inf || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viogpu-r2
+          path: out/*
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete r2-files --yes --cleanup-tag || true
+          gh release create r2-files out/* --title "viogpu da R2" --notes "Copia dei file da Cloudflare R2" -R ${{ github.repository }}
