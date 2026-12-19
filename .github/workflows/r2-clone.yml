@@ -1,0 +1,30 @@
+name: r2-clone
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica da R2
+        run: |
+          mkdir ../out
+          aws s3 cp s3://${{ secrets.R2_BUCKET }}/ ../out/ --recursive \
+            --exclude "*" --include "viogpu.*" \
+            --endpoint-url https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          ls -l ../out
+      - name: Pubblica sul branch r2-files
+        run: |
+          git config user.name actions
+          git config user.email actions@users.noreply.github.com
+          git checkout --orphan r2-files
+          git rm -rf . > /dev/null
+          cp ../out/viogpu.* .
+          git add viogpu.*
+          git commit -m "viogpu da R2"
+          git push -f origin r2-files
